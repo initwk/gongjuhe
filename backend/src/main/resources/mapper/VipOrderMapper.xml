@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.toolbox.mapper.VipOrderMapper">
+
+    <resultMap id="BaseResultMap" type="com.toolbox.entity.VipOrder">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="user_id" property="userId"/>
+        <result column="plan_type" property="planType"/>
+        <result column="amount" property="amount"/>
+        <result column="pay_type" property="payType"/>
+        <result column="pay_status" property="payStatus"/>
+        <result column="transaction_id" property="transactionId"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="expire_time" property="expireTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.toolbox.entity.VipOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO vip_order (order_no, user_id, plan_type, amount, pay_type, pay_status, transaction_id, pay_time, expire_time, create_time, update_time)
+        VALUES (#{orderNo}, #{userId}, #{planType}, #{amount}, #{payType}, #{payStatus}, #{transactionId}, #{payTime}, #{expireTime}, #{createTime}, #{updateTime})
+    </insert>
+
+    <select id="selectByOrderNo" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT id, order_no, user_id, plan_type, amount, pay_type, pay_status, transaction_id, pay_time, expire_time, create_time, update_time
+        FROM vip_order
+        WHERE order_no = #{orderNo}
+    </select>
+
+    <update id="updatePayStatus" parameterType="com.toolbox.entity.VipOrder">
+        UPDATE vip_order
+        SET pay_status = #{payStatus},
+            transaction_id = #{transactionId},
+            pay_time = #{payTime},
+            expire_time = #{expireTime},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectExpiredOrders" resultMap="BaseResultMap">
+        SELECT id, order_no, user_id, plan_type, amount, pay_type, pay_status, transaction_id, pay_time, expire_time, create_time, update_time
+        FROM vip_order
+        WHERE pay_status = 0
+          AND create_time &lt; DATE_SUB(NOW(), INTERVAL 30 MINUTE)
+    </select>
+
+</mapper>
